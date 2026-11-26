@@ -1,7 +1,7 @@
 ---
 layout: posts
 title: "JKrosEmu: las 60 recompensas demoníacas, una a una"
-date: 2026-11-02 21:30:00 +0100
+date: 2026-11-26 21:30:00 +0100
 category: gamedev
 tag: gamedev
 header-image: /assets/images/jkrosemu/kros3d.jpg
@@ -24,15 +24,11 @@ Las cartas del juego se dividen en 4 categorías:
 
 En este bloque he conseguido cerrar **toda la categoría de BOOSTS**, que es la más grande y variada. Y de propina he arreglado un bug chulo que afectaba al shop.
 
-## Infraestructura previa — datos reales del cliente
+## Infraestructura previa. Datos reales del cliente
 
-Antes de wirear nada necesitaba saber qué cartas existían exactamente y cómo se llamaban. En el cliente del juego hay un bundle de texto (`arena_rd`) con los nombres, descripciones y tooltips en varios idiomas de las 60 cartas. Lo extraje y lo guardé en el repo como JSON:
+Antes de wirear nada necesitaba saber qué cartas existían exactamente y cómo se llamaban. En el cliente del juego hay un bundle de texto (`arena_rd`) con los nombres, descripciones y tooltips en varios idiomas de las 60 cartas. Lo extraje y lo guardé en el proyecto como JSON:
 
-```
-docs/krosarchive/demonic_rewards.json  —  60 cartas con ES/EN + tooltips
-```
-
-Esto me da la "fuente de verdad" de qué carta es cada ID del 1 al 60, y me permite comparar lo que el servidor envía con lo que el cliente espera. Sin este paso, estaba mandando IDs al azar y el cliente mostraba `!dr.X.title!` en lugar del nombre real.
+Esto me da la "fuente de verdad" de qué carta es cada ID del 1 al 60, y me permite comparar lo que el servidor envía con lo que el cliente espera. Sin este paso, estaba mandando IDs al azar y el cliente mostraba `!dr.X.title!` en la UI en lugar del nombre real.
 
 ## BOOSTS: cuatro sub-tandas
 
@@ -82,20 +78,20 @@ Flujo distinto a los anteriores: el servidor le dice al cliente "esta DR es de t
 
 **Con esta última cerré la categoría completa: 20/20 BOOSTS funcionando end-to-end.**
 
-## Bug chulo: el shop vacío
+## Bug chulo: la tienda vacía
 
-Mientras probaba las BOOSTS, descubrí que la tienda del juego solo mostraba las 3 pilas ocultas (donde compras a ciegas) pero **las pilas visibles estaban vacías**. En el manual, el shop debería tener 6 cartas face-up visibles al jugador antes de comprarlas, de manera que puedas elegir la que quieras pagando un extra por saber qué te llevas.
+Mientras probaba las BOOSTS, descubrí que la tienda del juego solo mostraba las 3 pilas ocultas (donde compras a ciegas) pero **las pilas visibles estaban vacías**. En las reglas, la tienda debería tener 6 cartas destapadas visibles al jugador antes de comprarlas, de manera que puedas elegir la que quieras pagando un extra por saber qué te llevas.
 
 El diagnóstico: el servidor estaba enviando `DemonicRewardStackCount = 0` en las reglas de la partida. El cliente interpreta ese 0 como "cero stacks por rango, no crees ninguno", y por eso no aparecía nada visible.
 
-El fix fue más complicado de lo que parece porque el estado interno del servidor tenía **una sola pila oculta por rango**, y el cliente esperaba **varias pilas por rango** cada una con su slot visible y oculto propio. Refactoricé todo el estado para soportarlo:
+El fix fue más complicado de lo que parece porque el estado interno del servidor tenía **una sola pila oculta por rango**, y el cliente esperaba **varias pilas por rango** cada una con su slot visible y oculto propio. Refactoricé todo el estado para poder implementarlo:
 
 - Antes: `pilas[GRANITE]` = una cola de 20 cartas
 - Ahora: `pilas[(GRANITE, 0)]` = 10 cartas, `pilas[(GRANITE, 1)]` = 10 cartas (round-robin shuffle)
 
 Y añadí el flujo de "revelar la siguiente carta de la pila oculta en la casilla visible" tanto al inicio de la partida (los 6 slots se rellenan de golpe) como al comprar una carta visible (auto-refill del siguiente).
 
-Me queda por hacer el "revelado escalonado" del manual (que los reveals vayan ocurriendo turno a turno durante los dos primeros turnos de cada jugador) pero no es prioritario — el fix ya da al jugador el shop completo desde el principio.
+Me queda por hacer el "revelado escalonado" normal de las reglas (que las reveladas vayan ocurriendo turno a turno durante los dos primeros turnos de cada jugador) pero no es prioritario — el fix ya da al jugador la teienda completa desde el principio.
 
 ## Pequeño detalle UX: el cliente ya no se cuelga
 
@@ -117,9 +113,9 @@ Las actualizaciones de doc son innegociables. Me he obligado (y he dejado una re
 
 ## Lo siguiente
 
-El siguiente bloque natural es **BUFFS (19 cartas)** — las temporales que duran hasta tu siguiente turno. Mecánicamente son más complejas que los BOOSTS porque implican un ciclo de vida: la carta se queda face-up en el portrait, modifica al Krosmaster durante uno o varios turnos, y expira automáticamente. Hoy el server trata TODAS las cartas como one-shot (se descartan al activarlas) — eso hay que arreglarlo para que BUFFS y EQUIPMENT funcionen bien.
+El siguiente bloque natural es **BUFFS (19 cartas)**, las temporales que duran hasta tu siguiente turno. Mecánicamente son más complejas que los BOOSTS porque implican un ciclo de vida: la carta se queda visible en el portrait, modifica al Krosmaster durante uno o varios turnos, y expira automáticamente. Hoy el server trata TODAS las cartas como one-shot (se descartan al activarlas) y eso hay que arreglarlo para que BUFFS y EQUIPMENT funcionen bien.
 
-Después vendrán **EQUIPMENT (13)** que son los permanentes, y para rematar **Techniques (8)** que modifican el puñetazo. Este último bloque está acoplado con algo más: el servidor hoy no procesa el puñetazo (el cliente lo ejecuta local-first), así que para que las Techniques tengan efecto habrá que mover el puñetazo al lado servidor primero.
+Después vendrán **EQUIPMENT (13)** que son los permanentes, y para rematar **Techniques (8)** que modifican el puñetazo. Este último bloque está acoplado con algo más: el servidor hoy no procesa el puñetazo (el cliente lo ejecuta primero en local), así que para que las Techniques tengan efecto habrá que mover el puñetazo al lado servidor primero.
 
 Resumen numérico del estado actual de recompensas:
 
