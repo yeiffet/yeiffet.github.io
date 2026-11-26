@@ -1,13 +1,13 @@
 ---
 layout: posts
 title: "JKrosEmu: las 60 recompensas demoníacas, una a una"
-date: 2026-11-26 21:30:00 +0100
+date: 2026-11-26 10:00:00 +0100
 category: gamedev
 tag: gamedev
 header-image: /assets/images/jkrosemu/kros3d.jpg
 ---
 
-Vuelvo con la primera entrada de progreso de **JKrosEmu**. Desde la [entrada de presentación](/jkrosemu-devolviendole-la-vida-a-krosmaster-arena/) he estado metido de lleno en un bloque que es, con diferencia, la pieza de contenido más gorda que me quedaba pendiente: **las recompensas demoníacas**. Básicamente la tienda de potenciadores que hay en el centro del tablero y con la que los Krosmasters compran objetos que les dan ventajas durante la partida.
+Vuelvo con la primera entrada de progreso de **JKrosEmu**. Desde la [entrada de presentación](/jkrosemu-devolviendo-vida-a-krosmaster-arena/) he estado metido de lleno en un bloque que es, con diferencia, la pieza de contenido más gorda que me quedaba pendiente: **las recompensas demoníacas**. Básicamente la tienda de potenciadores que hay en el centro del tablero y con la que los Krosmasters compran objetos que les dan ventajas durante la partida.
 
 El juego trae **60 cartas de recompensa**, cada una con su propia mecánica. Son el equivalente a la "profundidad estratégica" del juego — sin ellas la partida se vuelve previsible muy rápido. Al cerrar los servidores oficiales, toda esa capa se perdió, así que había que reconstruirla desde cero mirando el manual, el cliente del juego descompilado y mucha prueba y error.
 
@@ -26,7 +26,7 @@ En este bloque he conseguido cerrar **toda la categoría de BOOSTS**, que es la 
 
 ## Infraestructura previa. Datos reales del cliente
 
-Antes de wirear nada necesitaba saber qué cartas existían exactamente y cómo se llamaban. En el cliente del juego hay un bundle de texto (`arena_rd`) con los nombres, descripciones y tooltips en varios idiomas de las 60 cartas. Lo extraje y lo guardé en el proyecto como JSON:
+Antes de wirear nada necesitaba saber qué cartas existían exactamente y cómo se llamaban. En el cliente del juego hay un bundle de texto (`arena_rd`) con los nombres, descripciones y tooltips en varios idiomas de las 60 cartas. Lo extraje y lo guardé en el proyecto como JSON (`docs/krosarchive/demonic_rewards.json`, 60 cartas con ES/EN + tooltips).
 
 Esto me da la "fuente de verdad" de qué carta es cada ID del 1 al 60, y me permite comparar lo que el servidor envía con lo que el cliente espera. Sin este paso, estaba mandando IDs al azar y el cliente mostraba `!dr.X.title!` en la UI en lugar del nombre real.
 
