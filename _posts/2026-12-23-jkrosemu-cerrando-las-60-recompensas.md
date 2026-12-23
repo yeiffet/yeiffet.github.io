@@ -1,7 +1,7 @@
 ---
 layout: posts
 title: "JKrosEmu: 60/60 recompensas demoníacas"
-date: 2026-12-23 10:00:00 +0100
+date: 2026-12-23 00:30:00 +0100
 category: gamedev
 tag: gamedev
 header-image: /assets/images/jkrosemu/kros3d.jpg
