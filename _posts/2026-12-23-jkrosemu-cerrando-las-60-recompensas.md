@@ -15,6 +15,10 @@ No me quiero poner tremendista, pero es un milestone grande para el proyecto. La
 
 Voy a contar cómo ha ido cada bloque.
 
+![Tienda de recompensas demoníacas con las 3 pilas (Granite 3 · Jade 6 · Silver 9) pobladas y el tooltip de Aguafuerza](/assets/images/jkrosemu/shop-aguafuerza.png)
+
+*La tienda con las 3 pilas de recompensas (Granite 3 · Jade 6 · Silver 9) y los stacks visibles poblados. A la derecha, el tooltip de **Aguafuerza** — una de las Elemental Strengths de los BUFFS que cubro en este post.*
+
 ## BUFFS: la mecánica del ciclo de vida
 
 Los BUFFS son las recompensas que se quedan **boca arriba en el retrato del Krosmaster** durante un turno y luego desaparecen. Modifican temporalmente al personaje — le dan resistencia, un punto de daño extra en un elemento, le hacen inmune a placajes, lo que sea.
