@@ -29,13 +29,13 @@ El reto gordo aquí no era el efecto de cada recompensa (que suelen ser fáciles
 
 El manual dice que los BUFFS expiran al **inicio del siguiente turno propio** del portador. Parece sencillo, pero hay un gotcha: el sistema de markers del servidor ya tiene un expiración automática, pero se dispara al **final** del turno, no al inicio del siguiente. Si usaba ese sistema directamente, la recompensa duraría medio turno menos.
 
-Solución: ciclo de vida manual. Un dict nuevo `_activeBuffs: Dict<figureId, List<(rewardId, markers, elementBonuses)>>` que rastrea qué BUFFS tiene activos cada figura. Un hook en el cambio de fase del turno (justo antes de que empiece el turno propio del portador) recorre la lista, quita los markers y broadcast un `DEMONIC_REWARD_DISCARD`. recompensa fuera, marker fuera, sincronizado con el cliente.
+Solución: ciclo de vida manual. Un diccionario nuevo `_activeBuffs: Dict<figureId, List<(rewardId, markers, elementBonuses)>>` que rastrea qué BUFFS tiene activos cada figura. Un hook en el cambio de fase del turno (justo antes de que empiece el turno propio del portador) recorre la lista, quita los markers y broadcast un `DEMONIC_REWARD_DISCARD`. recompensa fuera, marker fuera, sincronizado con el cliente.
 
 ### Elemento condicional: la cosa fea
 
 Una de las sub-mecánicas interesantes fueron las **Elemental Charges**. Son 4 recompensas (Vapor, Magma, Niebla, Polvo) que dan "+1 daño en **dos** elementos" (según el tooltip real; el manual simplifica). Mi sistema de markers solo entendía abilities tipo yes/no, no "este marker añade +1 al daño cuando el hechizo es de elemento X".
 
-Refactor: nuevo dict `_elementalDamageBonuses: Dict<figureId, Dict<Element, int>>`. Al activar un buff que da daño elemental, suma. Al expirar, resta y limpia. El `SpellCaster` consulta el dict cuando calcula el daño final y añade el bonus si el elemento del hechizo coincide. Soporta múltiples buffs contribuyendo al mismo elemento (con decrement en vez de delete).
+Refactor: nuevo diccionario `_elementalDamageBonuses: Dict<figureId, Dict<Element, int>>`. Al activar un buff que da daño elemental, suma. Al expirar, resta y limpia. El `SpellCaster` consulta el diccionario cuando calcula el daño final y añade el bonus si el elemento del hechizo coincide. Soporta múltiples buffs contribuyendo al mismo elemento (con decrement en vez de delete).
 
 Un detalle sutil pero importante: resulta que el marker de "+1 die en ataques de elemento X" (stat power) ya existía como ability permanente de algunos Krosmasters. Pero el código que lo leía solo miraba las abilities innatas, no los markers. Así que un buff que dijera "+1 die en fuego" via marker se ignoraba al tirar los dados. Un par de líneas en la ruta de dice para que lea markers además de abilities y arreglado — pero es exactamente el tipo de bug que no detectas hasta que una recompensa que creías wireada en realidad no hace nada.
 
@@ -82,7 +82,7 @@ Las Techniques son recompensas que modifican el **puñetazo** (el ataque básico
 
 Salieron en media hora :) :
 
-- Nuevo dict `_activeTechniques: Dict<figureId, HashSet<int>>` para saber qué Techniques tiene activas cada figura
+- Nuevo diccionario `_activeTechniques: Dict<figureId, HashSet<int>>` para saber qué Techniques tiene activas cada figura
 - Hook en el cast del puñetazo: si el caster tiene Techniques, aplica -1 AP (y +1 daño si es la del Balón)
 - Helper nuevo `ApplyPunchTechniqueSideEffects` que, tras el cast, emite un evento secundario con los efectos: cura, kama, deltas de PA/PM en caster/target
 
