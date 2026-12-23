@@ -46,7 +46,7 @@ Las dos últimas BUFFS que cerré fueron las que tocan **movimiento**:
 - **Placaje Perfecto** — los enemigos adyacentes al portador no pueden gastar MP para moverse (los "desplazamientos especiales" tipo empuje/atracción sí funcionan).
 - **Esquiva Perfecta** — el portador ignora las tiradas de placaje y además ignora el Placaje Perfecto enemigo.
 
-Ambos son el primer DR que modifica el flujo del `MovementResolver`. Perfect Dodge es trivial: un early-return igual que TOUPITI. Perfect Block es un **gate** al inicio del handler de movimiento: antes de empezar a caminar, miro si hay enemigos adyacentes con el marker activo y, si los hay y yo no tengo Perfect Dodge, rechazo con el truquito de "mandar event vacío para que el cliente no se cuelgue" (el bugfix de la bitácora anterior).
+Ambos son el primer DR que modifica el flujo del `MovementResolver`. Esquiva Perfecta es trivial: un early-return igual que TOUPITI. Placaje Perfecto es un **gate** al inicio del handler de movimiento: antes de empezar a caminar, miro si hay enemigos adyacentes con el marker activo y, si los hay y yo no tengo Esquiva Perfecta, rechazo con el truquito de "mandar event vacío para que el cliente no se cuelgue" (el bugfix de la bitácora anterior).
 
 **19/19 BUFFS cerrados.** Categoría al galope.
 
@@ -54,19 +54,19 @@ Ambos son el primer DR que modifica el flujo del `MovementResolver`. Perfect Dod
 
 Los EQUIPMENT son las recompensas **permanentes hasta que te matan al Krosmaster**. Son armas, armaduras (sets), mascotas con stats, dofus (los huevos clásicos de Dofus), y las **Techniques** que modifican el puñetazo. Mecánicamente son más heterogéneos: no hay un patrón único como con los BUFFS.
 
-### 4a: solo-stats (5 recompensas)
+### A: solo-stats (5 recompensas)
 
 Las más fáciles. Dofus que dan +1 PM max, outfits que suben PA max, mascotas que bumpean vida. Infraestructura nueva pero pequeña: un helper `ActivateEquipmentStats` que emite efectos con `Duration = PERMANENT`.
 
 Aprendí leyendo el cliente que `PERMANENT` tiene una semántica muy específica: **bumpea tanto el valor actual como el máximo**. Es decir, si estás a 8/10 HP y una recompensa te da +5 HP permanentes, pasas a **13/15 HP**, no a 8/15. Para HP tuve que replicar eso en el servidor (reemplazar el record de la figura con un `MaxHp` nuevo + subir el `_hp` actual) porque el servidor clampa las curas al `MaxHp`. Si no actualizaba el max, curarte después del equip te clampeaba al max viejo. Para PA/PM/rango no hace falta porque el servidor no trackea esos valores — los lleva el cliente.
 
-### 4b: armas con hechizos (5 recompensas)
+### B: armas con hechizos (5 recompensas)
 
-Las armas conceden al Krosmaster un **hechizo nuevo** permanente. Básicamente el mismo patrón que la tanda 1c de BOOSTS (las recompensas que te daban Rayo, Cifrado, etc.) pero sin el discard al lanzar. La recompensa se queda boca arriba todo el match y el hechizo se puede castear infinitas veces (modulo el `UsageType` del hechizo, que para armas es `UNLIMITED`).
+Las armas conceden al Krosmaster un **hechizo nuevo** permanente. Básicamente el mismo patrón que la tanda C de BOOSTS (las recompensas que te daban Rayo, Cifrado, etc.) pero sin el discard al lanzar. La recompensa se queda boca arriba todo el match y el hechizo se puede castear infinitas veces (modulo el `UsageType` del hechizo, que para armas es `UNLIMITED`).
 
 La única complicación aquí es que **no tengo las stats reales de cada hechizo-arma** en los datos extraídos del cliente. El bundle `arena_rd` tiene el nombre de la recompensa y su tooltip de texto, pero los stats concretos (coste, rango, daño, elemento) viven en otra tabla del cliente que no he conseguido extraer limpiamente. Puse placeholders basados en el tema del arma (el Cetro Bontariano es WATER porque los Bontarianos son del clan pandawa; el Arco Vergüenza es AIR y rango 2-5 lineal porque es un arco; etc.). Dejé TODOs y seguiremos adelante.
 
-### 4c: outfits con habilidades (3 recompensas)
+### C: outfits con habilidades (3 recompensas)
 
 Los sets de ropa complejos: no solo dan stats sino que **añaden abilities** al Krosmaster (Placaje, Armadura, Prospección, Craftor). Combinación directa de `ActivateEquipmentStats` + markers con duración `UntilRemoved` (nunca expiran).
 
@@ -76,17 +76,11 @@ Primera, el **Set de Guarda** no solo da Placaje, también tiene un efecto nuevo
 
 Segunda, el **Set de Consejero** da Craftor, una habilidad que en teoría **reduce el coste de comprar DRs**. Pero el flow de compra actualmente no aplica ese descuento. Marker registrado, efecto mecánico pendiente, nota en el gap list. Es el típico problema del "100% completo" versus "100% correcto" — todas las recompensas tienen su marker en el sitio, pero un par aún necesitan afinar.
 
-### 4d: Techniques (8 recompensas) y mi metida de pata
+### D: Techniques (8 recompensas)
 
 Las Techniques son recompensas que modifican el **puñetazo** (el ataque básico cuerpo a cuerpo que todos los Krosmasters tienen, spell id 10065 en el código). Todas dan "cuesta 1 PA menos" más un efecto secundario distinto: cura al atacante, roba kama, da +PA/+PM al atacante, mete -PA al objetivo, añade daño extra, cambia el rango, cambia la zona de efecto…
 
-Y aquí está mi cagada. **En la entrega anterior afirmé que para implementar las Techniques "primero habría que mover el puñetazo al servidor"** porque creía que el servidor no lo procesaba. El usuario me señaló: "eso ya existía server-side, verifícalo". Grep'eé.
-
-Resulta que el puñetazo **ya estaba server-side desde hace rato**, con stats hardcoded en `SpellCaster.ExecuteSpellCast` (4 PA, 1 daño, melee, neutral) porque no tiene fila en el catálogo normal. Yo lo había olvidado, asumí que no estaba, y le pasé al usuario la mala información como prerequisito del iter.
-
-**Moraleja**: cuando una afirmación sobre el estado del código es un "no existe X", es muy barato verificarlo con grep antes de dejarla caer como hecho. Si hubiera gastado 10 segundos, nos ahorramos el detour. Lo apunté a memoria interna del proyecto para no repetirlo.
-
-Una vez cerrado ese despiste, las Techniques salieron en media hora:
+Salieron en media hora :) :
 
 - Nuevo dict `_activeTechniques: Dict<figureId, HashSet<int>>` para saber qué Techniques tiene activas cada figura
 - Hook en el cast del puñetazo: si el caster tiene Techniques, aplica -1 AP (y +1 daño si es la del Balón)
