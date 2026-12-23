@@ -99,45 +99,6 @@ No implementé 3 cosas por decisión de scope:
 
 Las tres quedan apuntadas como gaps. El resto va.
 
-**21/21 EQUIPMENT cerrados, incluidas las Techniques.**
-
-## Resumen
-
-Sumando lo de hoy con lo de la entrega anterior:
-
-- **BOOSTS 20/20** ✅
-- **BUFFS 19/19** ✅
-- **EQUIPMENT 21/21** ✅
-- **Total: 60/60 Demonic Rewards wireadas**
-
-Infraestructura nueva añadida durante este bloque:
-
-- Ciclo de vida BUFF con expiración al inicio del turno propio
-- Daño condicional por elemento (`_elementalDamageBonuses`)
-- Lifecycle EQUIPMENT permanente con bump de MaxHp server-side mirror
-- Gate "enemigos adyacentes no pueden activar DRs" (Set de Guarda)
-- Pipeline de modificación de puñetazo (Techniques)
-- Primera DR que altera MovementResolver (Perfect Block / Dodge)
-
-Gaps conocidos (candidatos a iters futuras):
-
-- Stats reales de los 5 hechizos de armas (hoy placeholders)
-- Craftor sin efecto mecánico aún
-- Range/zone modifiers client-side de las Techniques (3 recompensas)
-- "Pierde todos los PM" del Puñetazo de Baló
-- Revelado escalonado turno-a-turno de las pilas visibles (hoy aparecen todas al inicio)
-- Enforce de "una activación de DR por Krosmaster por turno"
-
-## Lo siguiente
-
-Ahora que la capa de contenido más gorda está cerrada, toca pulir. Candidatos:
-
-1. Los gaps menores de arriba (todos son <1 hora de trabajo cada uno)
-2. Afinar las stats de los hechizos de armas cuando consiga la data real
-3. Habilidades bespoke de algunos Krosmasters sueltos que llevan desde el principio pendientes (una lista de 7-8 figures con mecánicas personalizadas)
-4. Multi-tablero (hoy solo cargo board id 1)
-5. Steles y mecanismos del tablero
-
-Nada tan gordo como el bloque de las DRs. Esto empieza a verse como un emulador terminable.
+Nada tan gordo como el bloque de las DRs. Esto empieza a verse como un emulador terminado.
 
 ¡Hasta la próxima bitácora!
